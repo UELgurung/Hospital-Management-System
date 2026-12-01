@@ -22,11 +22,14 @@ const Appointment = require('../models/Appointment');
 const MedicalRecord = require('../models/MedicalRecord');
 const Prescription = require('../models/Prescription');
 const Invoice = require('../models/Invoice');
+<<<<<<< HEAD
 const Medicine = require('../models/Medicine');
 const StockBatch = require('../models/StockBatch');
 const Dispense = require('../models/Dispense');
 const LabTest = require('../models/LabTest');
 const LabOrder = require('../models/LabOrder');
+=======
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
 
 const { hashPassword } = require('../utils/hashPassword');
 const { calculateInvoice } = require('../utils/invoiceCalculator');
@@ -65,11 +68,14 @@ function pastOccurrence(daysAgo, hhmm) {
 
 async function wipe() {
   await Promise.all([
+<<<<<<< HEAD
     Dispense.deleteMany({}),
     StockBatch.deleteMany({}),
     Medicine.deleteMany({}),
     LabOrder.deleteMany({}),
     LabTest.deleteMany({}),
+=======
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
     Invoice.deleteMany({}),
     Prescription.deleteMany({}),
     MedicalRecord.deleteMany({}),
@@ -284,7 +290,11 @@ async function seed() {
     followUpDate: addDays(new Date(), 21),
   });
 
+<<<<<<< HEAD
   const johnRx = await Prescription.create({
+=======
+  await Prescription.create({
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
     medicalRecordId: johnRecord._id,
     patientId: john._id,
     doctorId: drReed._id,
@@ -355,6 +365,7 @@ async function seed() {
     generatedBy: adminUser._id,
   });
 
+<<<<<<< HEAD
   /* --------------------------- pharmacy + lab --------------------------- */
   const [amlodipine, aspirin, paracetamol, amoxicillin, insulin] = await Medicine.create([
     { name: 'Amlodipine', genericName: 'Amlodipine besylate', category: 'antihypertensive', strength: '5mg', form: 'tablet', manufacturer: 'Cipla', unitPrice: 4.5, reorderLevel: 20 },
@@ -439,6 +450,8 @@ async function seed() {
     collectedAt: pastOccurrence(4, '11:10'),
   });
 
+=======
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
   /* -------------------------------- report ------------------------------- */
   logger.info('Seed complete.');
   // eslint-disable-next-line no-console
@@ -456,7 +469,10 @@ async function seed() {
 ────────────────────────────────────────────────────────────
   ${await Department.countDocuments()} departments · ${await Doctor.countDocuments()} doctors · ${await Patient.countDocuments()} patients
   ${await Appointment.countDocuments()} appointments (${upcoming.length} upcoming) · ${await MedicalRecord.countDocuments()} records · ${await Invoice.countDocuments()} invoices
+<<<<<<< HEAD
   ${await Medicine.countDocuments()} medicines · ${await Dispense.countDocuments()} dispenses · ${await LabTest.countDocuments()} lab tests · ${await LabOrder.countDocuments()} lab orders
+=======
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
 
   All times are UTC. Doctor availability is stored as UTC "HH:mm" windows.
 ────────────────────────────────────────────────────────────

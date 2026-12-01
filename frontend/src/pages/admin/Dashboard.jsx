@@ -4,8 +4,11 @@ import { doctorApi, departmentApi } from '../../api/doctor.api';
 import { patientApi } from '../../api/patient.api';
 import { appointmentApi } from '../../api/appointment.api';
 import { billingApi } from '../../api/billing.api';
+<<<<<<< HEAD
 import { pharmacyApi } from '../../api/pharmacy.api';
 import { labApi } from '../../api/lab.api';
+=======
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
 import { useFetch } from '../../hooks/useFetch';
 import AppointmentCard from '../../components/appointment/AppointmentCard.jsx';
 import Loader from '../../components/common/Loader.jsx';
@@ -20,8 +23,11 @@ export default function AdminDashboard() {
     []
   );
   const { data: billing } = useFetch(useCallback(() => billingApi.summary(), []), []);
+<<<<<<< HEAD
   const { data: pharmacy } = useFetch(useCallback(() => pharmacyApi.summary(), []), []);
   const { data: lab } = useFetch(useCallback(() => labApi.summary(), []), []);
+=======
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
 
   return (
     <div className="page">
@@ -48,6 +54,7 @@ export default function AdminDashboard() {
         </div>
       )}
 
+<<<<<<< HEAD
       {(pharmacy || lab) && (
         <div className="stat-row">
           <div className="stat stat--warn"><span>Low stock</span><strong>{pharmacy?.lowStock ?? '—'}</strong></div>
@@ -57,6 +64,8 @@ export default function AdminDashboard() {
         </div>
       )}
 
+=======
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
       <section>
         <div className="page__head">
           <h3>Next appointments</h3>
@@ -77,8 +86,11 @@ export default function AdminDashboard() {
           <Link className="btn btn--primary" to="/admin/doctors">Add a doctor</Link>
           <Link className="btn btn--ghost" to="/admin/departments">Manage departments</Link>
           <Link className="btn btn--ghost" to="/admin/billing">Review billing</Link>
+<<<<<<< HEAD
           <Link className="btn btn--ghost" to="/admin/pharmacy">Pharmacy</Link>
           <Link className="btn btn--ghost" to="/admin/laboratory">Laboratory</Link>
+=======
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
         </div>
         {doctors?.length === 0 && <p className="empty-box">No doctors yet — add one to start taking bookings.</p>}
       </section>

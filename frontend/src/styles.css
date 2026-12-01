@@ -856,29 +856,41 @@ select {
 
 /* success — done / settled / active */
 .badge--completed,
+<<<<<<< HEAD
 .badge--paid,
 .badge--dispensed,
 .badge--normal,
 .badge--sample_collected { --dot: var(--success); border-color: var(--success-border); }
+=======
+.badge--paid { --dot: var(--success); border-color: var(--success-border); }
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
 
 /* warning — upcoming / awaiting money */
 .badge--booked,
 .badge--pending,
 .badge--partially_paid,
+<<<<<<< HEAD
 .badge--info,
 .badge--ordered,
 .badge--in_progress,
 .badge--routine,
 .badge--low { --dot: var(--warning); border-color: var(--warning-border); }
+=======
+.badge--info { --dot: var(--warning); border-color: var(--warning-border); }
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
 
 /* danger — cancelled / void / missed. Muted label: these are closed states. */
 .badge--cancelled,
 .badge--void,
+<<<<<<< HEAD
 .badge--no_show,
 .badge--high,
 .badge--critical,
 .badge--urgent,
 .badge--stat {
+=======
+.badge--no_show {
+>>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
   --dot: var(--danger);
   border-color: var(--danger-border);
   color: var(--text-muted);
