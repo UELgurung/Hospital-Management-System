@@ -25,6 +25,10 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, trim: true },
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
+    notificationPrefs: {
+      email: { type: Boolean, default: true },
+      reminders: { type: Boolean, default: true },
+    },
   },
   {
     timestamps: true,

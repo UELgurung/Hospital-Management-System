@@ -29,6 +29,20 @@ const envSchema = z.object({
   INVOICE_TAX_RATE: z.coerce.number().min(0).max(1).default(0.05),
   INVOICE_DUE_DAYS: z.coerce.number().int().min(0).default(14),
 
+  APPOINTMENT_REMINDER_HOURS: z.coerce.number().min(1).max(168).default(24),
+  REMINDER_POLL_MINUTES: z.coerce.number().int().min(5).max(180).default(15),
+
+  SMTP_HOST: z.string().optional().default(''),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_SECURE: z.preprocess((v) => {
+    if (v === undefined || v === null || v === '') return false;
+    if (typeof v === 'boolean') return v;
+    return ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase());
+  }, z.boolean()),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  SMTP_FROM: z.string().default('Meridian Hospital <noreply@hospital.local>'),
+
   SEED_PASSWORD: z.string().min(6).default('Password123!'),
 });
 

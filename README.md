@@ -62,6 +62,7 @@ enforcement** — live in the service layer and are covered by tests, not sketch
 - Consistent `{ success, data, error }` response envelope
 - Centralized error middleware that maps Zod, Mongoose and duplicate-key errors to clean HTTP codes
 - Seed script producing a complete, demoable hospital
+- Advanced notifications: appointment and billing events fan out to patients, doctors and staff as in-app inbox rows plus optional email, with reminders, preferences, and a hospital-wide admin view
 
 ---
 
@@ -156,6 +157,13 @@ boot and **refuses to start** on a bad config rather than failing later at a ran
 | `CANCELLATION_WINDOW_HOURS` | `2` | How late a patient may self-cancel |
 | `INVOICE_TAX_RATE` | `0.05` | Applied after discount |
 | `INVOICE_DUE_DAYS` | `14` | Invoice due date offset |
+| `APPOINTMENT_REMINDER_HOURS` | `24` | How far ahead to remind patient + doctor |
+| `REMINDER_POLL_MINUTES` | `15` | Reminder job interval |
+| `SMTP_HOST` | _(empty)_ | Set to actually send email; empty logs to the console |
+| `SMTP_PORT` | `587` | SMTP port |
+| `SMTP_SECURE` | `false` | TLS (`true` for 465) |
+| `SMTP_USER` / `SMTP_PASS` | _(empty)_ | Optional SMTP auth |
+| `SMTP_FROM` | `Meridian Hospital <noreply@hospital.local>` | From header |
 | `SEED_PASSWORD` | `Password123!` | Password given to every seeded account |
 
 `frontend/.env.example` holds one optional variable, `VITE_API_BASE_URL`, needed only when the
@@ -199,6 +207,7 @@ Dr. Reed's patient. The API returns 403 — ownership is enforced server-side, n
 │   │   ├── services/          # 6 fat services — all business logic lives here
 │   │   ├── middleware/        # auth, rbac, validate, error
 │   │   ├── validators/        # Zod schemas per resource
+│   │   ├── channels/          # email delivery (SMTP or console log)
 │   │   ├── utils/             # tokens, hashing, dates, pagination, invoice math, logger
 │   │   ├── seed/seed.js       # demo data
 │   │   ├── app.js             # express app + middleware pipeline
@@ -257,6 +266,9 @@ erDiagram
     MEDICAL_RECORD ||--o{ PRESCRIPTION : "issues"
     PATIENT ||--o{ MEDICAL_RECORD : "owns"
     PATIENT ||--o{ INVOICE : "owes"
+    USER ||--o{ NOTIFICATION : "receives"
+    APPOINTMENT ||--o{ NOTIFICATION : "triggers"
+    INVOICE ||--o{ NOTIFICATION : "triggers"
 ```
 
 | Schema | Key fields | Notes |
@@ -269,6 +281,7 @@ erDiagram
 | `MedicalRecord` | patientId, doctorId, appointmentId, diagnosis, vitals | `appointmentId` is unique — one record per visit |
 | `Prescription` | medicalRecordId, medicines[], advice | `patientId`/`doctorId` denormalized for RBAC filtering |
 | `Invoice` | invoiceNumber, patientId, appointmentId, items[], totals, payments[] | `appointmentId` unique — one invoice per visit |
+| `Notification` | recipientUserId, type, priority, email.status, eventKey, readAt | Deduped per event+recipient; in-app + email |
 
 **Relationships that are enforced, not decorative:**
 
@@ -310,6 +323,7 @@ patient cannot page past their own rows even by guessing ids.
 | MedicalRecord | read all | create/read/update **own** | read **own** |
 | Prescription | read all | create/read **own** | read **own** |
 | Invoice | full + payments | read **own visits** | read/pay **own** |
+| Notification | read **own** + hospital-wide list | read/update **own** | read/update **own** |
 
 A doctor's "ownership" of a *patient* is a **treatment relationship**: `assertHasTreated()`
 requires an appointment linking the two before the chart is served.
@@ -482,6 +496,23 @@ Query params: `status`, `from`, `to`, `upcoming=true`, `sort=asc|desc`, `page`, 
 | DELETE | `/billing/invoice/:id` | admin | Void (blocked if paid) |
 </details>
 
+<details>
+<summary><b>Notifications</b></summary>
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| GET | `/notifications` | any (own inbox) | Paginated inbox; `unread`, `type`, `priority` |
+| GET | `/notifications/all` | admin | Hospital-wide feed |
+| GET | `/notifications/unread-count` | any | Badge count |
+| GET | `/notifications/preferences` | any | Email + reminder opt-in |
+| PATCH | `/notifications/preferences` | any | Update own channel prefs |
+| POST | `/notifications/read-all` | any | Mark own inbox read |
+| PATCH | `/notifications/:id/read` | owner | Mark one read |
+| PATCH | `/notifications/:id/unread` | owner | Mark one unread |
+
+Events: booked / cancelled / completed / reminder (appointments) and generated / payment / voided (invoices). Email is sent when `SMTP_HOST` is set; otherwise the channel logs the message.
+</details>
+
 **Response shapes**
 
 ```jsonc
@@ -501,9 +532,9 @@ role. Public routes: `/` (landing), `/login`, `/register`.
 
 | Role | Routes |
 |---|---|
-| Admin | `/admin`, `/admin/doctors`, `/admin/departments`, `/admin/appointments`, `/admin/billing` |
-| Doctor | `/doctor`, `/doctor/availability`, `/doctor/patients/:patientId`, `/doctor/appointments/:appointmentId/record` |
-| Patient | `/patient`, `/patient/book`, `/patient/records`, `/patient/invoices` |
+| Admin | `/admin`, `/admin/doctors`, `/admin/departments`, `/admin/appointments`, `/admin/billing`, `/admin/notifications` |
+| Doctor | `/doctor`, `/doctor/availability`, `/doctor/patients/:patientId`, `/doctor/appointments/:appointmentId/record`, `/doctor/notifications` |
+| Patient | `/patient`, `/patient/book`, `/patient/records`, `/patient/invoices`, `/patient/notifications` |
 
 **Auth state** lives in `AuthContext` (user, role, tokens) and persists to `localStorage`. The
 Axios client attaches the bearer token, and on a `401` performs a **single-flight refresh** — a
@@ -526,11 +557,12 @@ cd backend
 npm test
 ```
 
-15 unit tests across three suites, no database required:
+Unit tests across these suites, no database required:
 
 - `tests/slotOverlap.test.js` — interval overlap, slot-grid expansion, window fitting
 - `tests/invoiceCalculator.test.js` — totals, discount capping, payment-status derivation
 - `tests/rbac.test.js` — capability matrix, ownership resolution, query-level scoping
+- `tests/notification.test.js` — audience copy, reminder window, email channel, preferences, priority
 
 The full request flow was additionally verified end-to-end against a live server and database
 (booking, double-booking rejection, off-grid and past-date rejection, cross-doctor record access
@@ -563,9 +595,9 @@ Choices made where the spec left room, and why:
 8. **Registration uses a transaction with a fallback.** Creating `User` + `Patient` runs in a
    Mongoose transaction, but standalone `mongod` has no transactions — so it falls back to
    sequential writes with manual compensation on failure.
-9. **Notifications are a logging stub.** `notification.service.js` has the full call sites
-   (booked / cancelled / completed / invoiced); swapping in Nodemailer or a queue means changing
-   one `deliver()` function.
+9. **Notifications never fail the clinical action.** Inbox rows are persisted first; email is
+   fire-and-forget. A unique `eventKey` makes retries idempotent. SMTP is optional — empty
+   `SMTP_HOST` logs the message so demos still work.
 10. **No React Query.** Context plus a small `useFetch` hook keeps the dependency surface minimal
     and the data flow obvious for a project this size.
 
@@ -573,8 +605,8 @@ Choices made where the spec left room, and why:
 
 - Stateless JWT logout — no server-side refresh-token denylist
 - No file uploads (scans, reports) or PDF invoice export
-- No pagination UI on the frontend, though the API paginates everywhere
-- Notifications are logged, not delivered
+- No pagination UI on most list pages, though the API paginates everywhere (the notification inbox is an exception)
+- Push / SMS channels are not implemented — email + in-app only
 
 ---
 

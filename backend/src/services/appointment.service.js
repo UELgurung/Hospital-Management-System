@@ -234,7 +234,7 @@ async function bookAppointment(user, payload) {
       createdBy: user.id,
     });
 
-    await notifyParticipants('booked', appointment);
+    await notify.emitAppointment('booked', appointment);
     logger.info(`Appointment ${appointment._id} booked for patient ${patientId} with doctor ${doctor._id}`);
     return populateAppointment(appointment._id);
   } catch (err) {
@@ -316,7 +316,7 @@ async function cancelAppointment(user, id, { reason } = {}) {
   // and any unpaid invoice for the visit is voided.
   const voided = await voidDraftInvoice(appointment._id, user.id);
 
-  await notifyParticipants('cancelled', appointment, { reason });
+  await notify.emitAppointment('cancelled', appointment, { reason });
   logger.info(`Appointment ${appointment._id} cancelled by ${user.role} ${user.id}${voided ? ' (invoice voided)' : ''}`);
 
   return populateAppointment(appointment._id);
@@ -366,7 +366,7 @@ async function completeAppointment(user, id, { notes, generateInvoice = true } =
     }
   }
 
-  await notifyParticipants('completed', appointment);
+  await notify.emitAppointment('completed', appointment);
 
   return { appointment: await populateAppointment(appointment._id), invoice };
 }
@@ -378,28 +378,6 @@ function populateAppointment(id) {
     .populate({ path: 'departmentId', select: 'name consultationFee' })
     .populate('medicalRecord')
     .populate('invoice');
-}
-
-/** Look up the human-readable participants and hand off to notification.service. */
-async function notifyParticipants(event, appointment, extra = {}) {
-  try {
-    const [patient, doctor] = await Promise.all([
-      Patient.findById(appointment.patientId).populate('userId', 'name email').lean(),
-      Doctor.findById(appointment.doctorId).populate('userId', 'name email').lean(),
-    ]);
-    const payload = {
-      to: patient?.userId?.email || 'unknown@example.com',
-      patientName: patient?.userId?.name || 'patient',
-      doctorName: doctor?.userId?.name || 'doctor',
-      dateTime: appointment.dateTime,
-      ...extra,
-    };
-    if (event === 'booked') notify.appointmentBooked(payload);
-    if (event === 'cancelled') notify.appointmentCancelled(payload);
-    if (event === 'completed') notify.appointmentCompleted(payload);
-  } catch (err) {
-    logger.warn(`Could not send ${event} notification: ${err.message}`);
-  }
 }
 
 /** Doctor-facing: today's schedule. */

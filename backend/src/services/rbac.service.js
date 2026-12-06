@@ -22,14 +22,12 @@ const RESOURCES = {
   PRESCRIPTION: 'prescription',
   INVOICE: 'invoice',
   USER: 'user',
-<<<<<<< HEAD
   MEDICINE: 'medicine',
   STOCK: 'stock',
   DISPENSE: 'dispense',
   LAB_TEST: 'labTest',
   LAB_ORDER: 'labOrder',
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+  NOTIFICATION: 'notification',
 };
 
 const ACTIONS = {
@@ -57,14 +55,12 @@ const PERMISSIONS = {
     [RESOURCES.PRESCRIPTION]: { actions: ['read'], scope: 'all' },
     [RESOURCES.INVOICE]: { actions: ['create', 'read', 'update', 'pay', 'delete'], scope: 'all' },
     [RESOURCES.USER]: { actions: ['create', 'read', 'update', 'delete'], scope: 'all' },
-<<<<<<< HEAD
     [RESOURCES.MEDICINE]: { actions: ['create', 'read', 'update', 'delete'], scope: 'all' },
     [RESOURCES.STOCK]: { actions: ['create', 'read'], scope: 'all' },
     [RESOURCES.DISPENSE]: { actions: ['create', 'read', 'cancel'], scope: 'all' },
     [RESOURCES.LAB_TEST]: { actions: ['create', 'read', 'update', 'delete'], scope: 'all' },
     [RESOURCES.LAB_ORDER]: { actions: ['create', 'read', 'update', 'cancel'], scope: 'all' },
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+    [RESOURCES.NOTIFICATION]: { actions: ['read', 'update'], scope: 'own' },
   },
   doctor: {
     [RESOURCES.DEPARTMENT]: { actions: ['read'], scope: 'all' },
@@ -76,13 +72,11 @@ const PERMISSIONS = {
     [RESOURCES.PRESCRIPTION]: { actions: ['create', 'read'], scope: 'own' },
     [RESOURCES.INVOICE]: { actions: ['read'], scope: 'own' },
     [RESOURCES.USER]: { actions: ['read'], scope: 'own' },
-<<<<<<< HEAD
     [RESOURCES.MEDICINE]: { actions: ['read'], scope: 'all' },
     [RESOURCES.DISPENSE]: { actions: ['read'], scope: 'own' },
     [RESOURCES.LAB_TEST]: { actions: ['read'], scope: 'all' },
     [RESOURCES.LAB_ORDER]: { actions: ['create', 'read'], scope: 'own' },
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+    [RESOURCES.NOTIFICATION]: { actions: ['read', 'update'], scope: 'own' },
   },
   patient: {
     [RESOURCES.DEPARTMENT]: { actions: ['read'], scope: 'all' },
@@ -93,11 +87,9 @@ const PERMISSIONS = {
     [RESOURCES.PRESCRIPTION]: { actions: ['read'], scope: 'own' },
     [RESOURCES.INVOICE]: { actions: ['read', 'pay'], scope: 'own' },
     [RESOURCES.USER]: { actions: ['read', 'update'], scope: 'own' },
-<<<<<<< HEAD
     [RESOURCES.DISPENSE]: { actions: ['read'], scope: 'own' },
     [RESOURCES.LAB_ORDER]: { actions: ['read'], scope: 'own' },
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+    [RESOURCES.NOTIFICATION]: { actions: ['read', 'update'], scope: 'own' },
   },
 };
 
@@ -170,15 +162,15 @@ function ownsResource(user, resource, doc) {
       // billing service, which loads the appointment first.
       return false;
 
-<<<<<<< HEAD
     case RESOURCES.DISPENSE:
     case RESOURCES.LAB_ORDER:
       if (user.role === 'patient') return sameId(doc.patientId, user.patientId);
       if (user.role === 'doctor') return sameId(doc.doctorId, user.doctorId);
       return false;
 
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+    case RESOURCES.NOTIFICATION:
+      return sameId(doc.recipientUserId, user.id);
+
     default:
       return false;
   }
@@ -217,20 +209,19 @@ function ownershipFilter(user, resource) {
     case RESOURCES.INVOICE:
       if (user.role === 'patient') return { patientId: user.patientId };
       break;
-<<<<<<< HEAD
     case RESOURCES.DISPENSE:
     case RESOURCES.LAB_ORDER:
       if (user.role === 'patient') return { patientId: user.patientId };
       if (user.role === 'doctor') return { doctorId: user.doctorId };
       break;
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
     case RESOURCES.PATIENT:
       if (user.role === 'patient') return { _id: user.patientId };
       break;
     case RESOURCES.DOCTOR:
       if (user.role === 'doctor') return { _id: user.doctorId };
       break;
+    case RESOURCES.NOTIFICATION:
+      return { recipientUserId: user.id };
     default:
       break;
   }

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { useRole } from '../../hooks/useRole';
+import NotificationBell from './NotificationBell.jsx';
 
 export default function Navbar({ onToggleSidebar }) {
   const { user, logout } = useAuth();
@@ -23,6 +24,7 @@ export default function Navbar({ onToggleSidebar }) {
       </div>
 
       <div className="navbar__right">
+        <NotificationBell />
         <div className="who">
           <span className="who__name">{user?.name}</span>
           <span className={`badge badge--role badge--${role}`}>{role}</span>

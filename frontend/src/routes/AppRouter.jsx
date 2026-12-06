@@ -14,32 +14,24 @@ import ManageDoctors from '../pages/admin/ManageDoctors.jsx';
 import ManageDepartments from '../pages/admin/ManageDepartments.jsx';
 import AdminAppointments from '../pages/admin/AllAppointments.jsx';
 import AdminBilling from '../pages/admin/Billing.jsx';
-<<<<<<< HEAD
 import Pharmacy from '../pages/admin/Pharmacy.jsx';
 import Dispensing from '../pages/admin/Dispensing.jsx';
 import Laboratory from '../pages/admin/Laboratory.jsx';
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
 
 import MyAppointments from '../pages/doctor/MyAppointments.jsx';
 import PatientRecord from '../pages/doctor/PatientRecord.jsx';
 import WritePrescription from '../pages/doctor/WritePrescription.jsx';
 import DoctorAvailability from '../pages/doctor/Availability.jsx';
-<<<<<<< HEAD
 import DoctorLaboratory from '../pages/doctor/Laboratory.jsx';
 import DoctorPharmacy from '../pages/doctor/Pharmacy.jsx';
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
 
 import BookAppointment from '../pages/patient/BookAppointment.jsx';
 import PatientAppointments from '../pages/patient/MyAppointments.jsx';
 import MyRecords from '../pages/patient/MyRecords.jsx';
 import MyInvoices from '../pages/patient/MyInvoices.jsx';
-<<<<<<< HEAD
 import MyPharmacy from '../pages/patient/MyPharmacy.jsx';
 import MyLabReports from '../pages/patient/MyLabReports.jsx';
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+import Notifications from '../pages/Notifications.jsx';
 
 function HomeRedirect() {
   const { homePath } = useRole();
@@ -64,12 +56,10 @@ export default function AppRouter() {
             <Route path="departments" element={<ManageDepartments />} />
             <Route path="appointments" element={<AdminAppointments />} />
             <Route path="billing" element={<AdminBilling />} />
-<<<<<<< HEAD
             <Route path="pharmacy" element={<Pharmacy />} />
             <Route path="dispensing" element={<Dispensing />} />
             <Route path="laboratory" element={<Laboratory />} />
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+            <Route path="notifications" element={<Notifications />} />
           </Route>
         </Route>
 
@@ -80,11 +70,9 @@ export default function AppRouter() {
             <Route path="patients/:patientId" element={<PatientRecord />} />
             <Route path="appointments/:appointmentId/record" element={<WritePrescription />} />
             <Route path="availability" element={<DoctorAvailability />} />
-<<<<<<< HEAD
             <Route path="pharmacy" element={<DoctorPharmacy />} />
             <Route path="laboratory" element={<DoctorLaboratory />} />
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+            <Route path="notifications" element={<Notifications />} />
           </Route>
         </Route>
 
@@ -95,11 +83,9 @@ export default function AppRouter() {
             <Route path="book" element={<BookAppointment />} />
             <Route path="records" element={<MyRecords />} />
             <Route path="invoices" element={<MyInvoices />} />
-<<<<<<< HEAD
             <Route path="pharmacy" element={<MyPharmacy />} />
             <Route path="lab" element={<MyLabReports />} />
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+            <Route path="notifications" element={<Notifications />} />
           </Route>
         </Route>
       </Route>

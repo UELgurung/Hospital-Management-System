@@ -17,11 +17,11 @@ const departmentRoutes = require('./routes/department.routes');
 const appointmentRoutes = require('./routes/appointment.routes');
 const medicalRecordRoutes = require('./routes/medicalRecord.routes');
 const billingRoutes = require('./routes/billing.routes');
-<<<<<<< HEAD
+
 const pharmacyRoutes = require('./routes/pharmacy.routes');
 const labRoutes = require('./routes/lab.routes');
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+const notificationRoutes = require('./routes/notification.routes');
+
 
 const app = express();
 
@@ -58,11 +58,9 @@ app.use('/api/departments', departmentRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/medical-records', medicalRecordRoutes);
 app.use('/api/billing', billingRoutes);
-<<<<<<< HEAD
 app.use('/api/pharmacy', pharmacyRoutes);
 app.use('/api/lab', labRoutes);
-=======
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
+app.use('/api/notifications', notificationRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

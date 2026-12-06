@@ -213,6 +213,124 @@ em { font-style: normal; color: var(--text-muted); }
 .who { display: flex; align-items: center; gap: var(--sp-2); }
 .who__name { font-size: var(--fs-sm); font-weight: 600; }
 
+.notify-bell { position: relative; }
+.notify-bell__btn { position: relative; width: 36px; height: 36px; }
+.notify-bell__badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--text-on-accent);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.notify-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(380px, calc(100vw - 32px));
+  max-height: 440px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+  z-index: 30;
+}
+.notify-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.notify-panel__head a,
+.linkish {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.notify-panel__actions { display: flex; align-items: center; gap: var(--sp-2); }
+.notify-panel__list { list-style: none; margin: 0; padding: 0; }
+.notify-panel__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: var(--sp-3);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.notify-panel__item:hover { background: var(--bg-alt); }
+.notify-panel__item.is-unread { background: var(--primary-wash); }
+.notify-panel__item.is-high { box-shadow: inset 3px 0 0 var(--danger); }
+.notify-panel__title { font-weight: 600; }
+.notify-panel__meta { font-size: var(--fs-xs); color: var(--text-muted); }
+.notify-panel .empty-box { margin: var(--sp-3); }
+
+.notify-row strong { display: block; }
+.notify-row--unread strong { color: var(--primary); }
+.notify-row p { margin: 4px 0 0; }
+.row-actions { display: flex; gap: var(--sp-1); justify-content: flex-end; }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.field--inline {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 0;
+}
+.field--inline > span { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 600; }
+.notify-prefs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.notify-prefs .field--inline input[type="checkbox"] {
+  width: auto;
+  min-width: 16px;
+  min-height: 0;
+  height: 16px;
+  padding: 0;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
 /* ---- sidebar ---- */
 
 .sidebar {
@@ -856,41 +974,40 @@ select {
 
 /* success — done / settled / active */
 .badge--completed,
-<<<<<<< HEAD
 .badge--paid,
 .badge--dispensed,
+.badge--sent,
+.badge--APPOINTMENT_COMPLETED,
 .badge--normal,
 .badge--sample_collected { --dot: var(--success); border-color: var(--success-border); }
-=======
-.badge--paid { --dot: var(--success); border-color: var(--success-border); }
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
 
 /* warning — upcoming / awaiting money */
 .badge--booked,
 .badge--pending,
 .badge--partially_paid,
-<<<<<<< HEAD
+.badge--logged,
+.badge--skipped,
+.badge--APPOINTMENT_BOOKED,
+.badge--APPOINTMENT_REMINDER,
+.badge--INVOICE_GENERATED,
+.badge--INVOICE_PAYMENT,
 .badge--info,
 .badge--ordered,
 .badge--in_progress,
 .badge--routine,
 .badge--low { --dot: var(--warning); border-color: var(--warning-border); }
-=======
-.badge--info { --dot: var(--warning); border-color: var(--warning-border); }
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
 
 /* danger — cancelled / void / missed. Muted label: these are closed states. */
 .badge--cancelled,
 .badge--void,
-<<<<<<< HEAD
 .badge--no_show,
+.badge--failed,
+.badge--APPOINTMENT_CANCELLED,
+.badge--INVOICE_VOIDED,
 .badge--high,
 .badge--critical,
 .badge--urgent,
 .badge--stat {
-=======
-.badge--no_show {
->>>>>>> 3904e4f172c37eafb2ed9051468cc465944a537a
   --dot: var(--danger);
   border-color: var(--danger-border);
   color: var(--text-muted);

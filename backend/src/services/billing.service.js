@@ -95,7 +95,7 @@ async function generateInvoiceForAppointment(user, appointmentId, options = {}) 
     invoice = await Invoice.create({ ...doc, invoiceNumber: await nextInvoiceNumber() });
   }
 
-  await notifyInvoice(invoice);
+  await notify.emitInvoice('generated', invoice);
   logger.info(`Invoice ${invoice.invoiceNumber} generated for appointment ${appointment._id} (${invoice.totalAmount})`);
   return invoice;
 }
@@ -201,6 +201,7 @@ async function recordPayment(user, invoiceId, { amount, method, reference }) {
   });
   await invoice.save();
 
+  await notify.emitInvoice('payment', invoice, { amount: payment });
   logger.info(`Payment ${payment} recorded on ${invoice.invoiceNumber} -> ${invoice.status}`);
   return invoice;
 }
@@ -238,6 +239,7 @@ async function voidInvoice(user, invoiceId, reason) {
   invoice.voidedAt = new Date();
   invoice.voidReason = reason || 'Voided by admin';
   await invoice.save();
+  await notify.emitInvoice('voided', invoice, { reason: invoice.voidReason });
   return invoice;
 }
 
@@ -268,20 +270,6 @@ async function getBillingSummary(user) {
     outstanding: round2(totalBilled - totalCollected),
     invoiceCount: rows.reduce((s, r) => s + r.count, 0),
   };
-}
-
-async function notifyInvoice(invoice) {
-  try {
-    const patient = await Patient.findById(invoice.patientId).populate('userId', 'name email').lean();
-    notify.invoiceGenerated({
-      to: patient?.userId?.email || 'unknown@example.com',
-      patientName: patient?.userId?.name || 'patient',
-      invoiceNumber: invoice.invoiceNumber,
-      totalAmount: invoice.totalAmount,
-    });
-  } catch (err) {
-    logger.warn(`Invoice notification failed: ${err.message}`);
-  }
 }
 
 module.exports = {
