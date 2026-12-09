@@ -1634,3 +1634,26 @@ select {
   .page__head > a.btn,
   .page__head > button { grid-column: 1; grid-row: auto; justify-self: start; }
 }
+
+/* Bed and ward management */
+.bedward-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0 var(--sp-3);
+}
+.success-box {
+  padding: var(--sp-3);
+  margin: var(--sp-2) 0;
+  color: var(--success-hover);
+  background: var(--success-soft);
+  border: 1px solid var(--success-border);
+  border-radius: var(--r-md);
+}
+.btn--danger {
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+.btn--danger:hover:not(:disabled) {
+  color: var(--danger-hover);
+  background: var(--danger-soft);
+}

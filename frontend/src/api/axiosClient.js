@@ -32,7 +32,12 @@ const axiosClient = axios.create({
 
 axiosClient.interceptors.request.use((config) => {
   const session = readSession();
-  if (session?.accessToken) config.headers.Authorization = `Bearer ${session.accessToken}`;
+
+  if (session?.accessToken) {
+    config.headers.Authorization =
+      `Bearer ${session.accessToken}`;
+  }
+
   return config;
 });
 

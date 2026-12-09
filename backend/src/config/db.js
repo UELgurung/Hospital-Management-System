@@ -12,6 +12,7 @@ async function connectDB(uri = env.MONGO_URI) {
       serverSelectionTimeoutMS: 10000,
     });
     logger.info(`MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
+    await require('../models/Ward').dropStaleIndexes();
     return conn;
   } catch (err) {
     logger.error(`MongoDB connection failed: ${err.message}`);

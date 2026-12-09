@@ -16,7 +16,7 @@ export default function MyInvoices() {
 
   const [paying, setPaying] = useState(null);
   const [amount, setAmount] = useState('');
-  const [method, setMethod] = useState('upi');
+  const [method, setMethod] = useState('card');
   const [busy, setBusy] = useState(false);
 
   function openPay(invoice) {
@@ -111,7 +111,7 @@ export default function MyInvoices() {
               <label className="field">
                 <span>Method</span>
                 <select value={method} onChange={(e) => setMethod(e.target.value)}>
-                  {['upi', 'card', 'cash', 'insurance', 'other'].map((m) => <option key={m} value={m}>{m}</option>)}
+                  {['card', 'cash', 'insurance', 'other'].map((m) => <option key={m} value={m}>{m}</option>)}
                 </select>
               </label>
             </div>

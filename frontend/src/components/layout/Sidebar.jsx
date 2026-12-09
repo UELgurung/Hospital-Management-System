@@ -11,7 +11,7 @@ const NAV = {
     { to: '/admin/billing', label: 'Billing', icon: '₹' },
     { to: '/admin/pharmacy', label: 'Pharmacy', icon: '💊' },
     { to: '/admin/dispensing', label: 'Dispensing', icon: '🧾' },
-    { to: '/admin/laboratory', label: 'Laboratory', icon: '🧪' },
+    { to: '/admin/laboratory', label: 'Laboratory', icon: '🧪' }, { to: '/admin/beds-wards', label: 'Beds & Wards', icon: '🛏️' },
     { to: '/admin/notifications', label: 'Notifications', icon: '🔔' },
   ],
   doctor: [

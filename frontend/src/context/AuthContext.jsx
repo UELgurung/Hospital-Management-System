@@ -23,7 +23,14 @@ export function AuthProvider({ children }) {
   }, []);
 
   // The axios interceptor calls this when a refresh attempt fails for good.
-  useEffect(() => setUnauthorizedHandler(() => setSession(null)), []);
+ useEffect(() => {
+  setUnauthorizedHandler(() => {
+    writeSession(null);
+    setSession(null);
+  });
+
+  return () => setUnauthorizedHandler(() => {});
+}, []);
 
   // Revalidate the stored token on boot so a stale session doesn't render a
   // dashboard that immediately 401s.

@@ -16,7 +16,7 @@ import AdminAppointments from '../pages/admin/AllAppointments.jsx';
 import AdminBilling from '../pages/admin/Billing.jsx';
 import Pharmacy from '../pages/admin/Pharmacy.jsx';
 import Dispensing from '../pages/admin/Dispensing.jsx';
-import Laboratory from '../pages/admin/Laboratory.jsx';
+import Laboratory from '../pages/admin/Laboratory.jsx';import BedWardManagement from '../pages/admin/BedWardManagement.jsx';
 
 import MyAppointments from '../pages/doctor/MyAppointments.jsx';
 import PatientRecord from '../pages/doctor/PatientRecord.jsx';
@@ -58,7 +58,7 @@ export default function AppRouter() {
             <Route path="billing" element={<AdminBilling />} />
             <Route path="pharmacy" element={<Pharmacy />} />
             <Route path="dispensing" element={<Dispensing />} />
-            <Route path="laboratory" element={<Laboratory />} />
+            <Route path="laboratory" element={<Laboratory />} />\n            <Route path="beds-wards" element={<BedWardManagement />} />
             <Route path="notifications" element={<Notifications />} />
           </Route>
         </Route>
