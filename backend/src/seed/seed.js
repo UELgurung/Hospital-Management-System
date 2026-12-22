@@ -28,6 +28,8 @@ const Dispense = require('../models/Dispense');
 const LabTest = require('../models/LabTest');
 const LabOrder = require('../models/LabOrder');
 const Notification = require('../models/Notification');
+const Staff = require('../models/Staff');
+const Attendance = require('../models/Attendance');
 const notify = require('../services/notification.service');
 
 const { hashPassword } = require('../utils/hashPassword');
@@ -67,6 +69,8 @@ function pastOccurrence(daysAgo, hhmm) {
 
 async function wipe() {
   await Promise.all([
+    Attendance.deleteMany({}),
+    Staff.deleteMany({}),
     Dispense.deleteMany({}),
     StockBatch.deleteMany({}),
     Medicine.deleteMany({}),
@@ -449,6 +453,42 @@ async function seed() {
     collectedAt: pastOccurrence(4, '11:10'),
   });
 
+  /* --------------------------- staff & attendance --------------------------- */
+  const staffMembers = await Staff.create([
+    { employeeCode: 'STF-0001', name: 'Priya Nair', staffRole: 'nurse', departmentId: cardiology._id, phone: '+91 90000 10001', email: 'priya.nair@hospital.test' },
+    { employeeCode: 'STF-0002', name: 'Rohit Verma', staffRole: 'receptionist', departmentId: general._id, phone: '+91 90000 10002', shiftStart: '08:00', shiftEnd: '16:00' },
+    { employeeCode: 'STF-0003', name: 'Sunita Rao', staffRole: 'lab_technician', phone: '+91 90000 10003' },
+    { employeeCode: 'STF-0004', name: 'Imran Qureshi', staffRole: 'pharmacist', phone: '+91 90000 10004', shiftStart: '10:00', shiftEnd: '18:00' },
+    { employeeCode: 'STF-0005', name: 'Lakshmi Iyer', staffRole: 'nurse', departmentId: neurology._id, phone: '+91 90000 10005' },
+  ]);
+
+  // The previous 7 days (skipping Sundays): mostly present, a few late/absent/leave.
+  const attendanceRows = [];
+  for (let daysAgo = 1; daysAgo <= 7; daysAgo += 1) {
+    const day = addDays(new Date(), -daysAgo);
+    if (day.getUTCDay() === 0) continue;
+    const date = toDateKey(day);
+    staffMembers.forEach((member, i) => {
+      const pick = (daysAgo + i) % 7;
+      const base = { staffId: member._id, date, markedBy: adminUser._id };
+      if (pick === 3) return attendanceRows.push({ ...base, status: 'absent' });
+      if (pick === 5) return attendanceRows.push({ ...base, status: 'on_leave', notes: 'Approved leave' });
+      const late = pick === 1;
+      const inTime = late ? '09:40' : member.shiftStart;
+      const checkIn = combineDateAndTime(date, inTime);
+      const checkOut = combineDateAndTime(date, member.shiftEnd);
+      return attendanceRows.push({
+        ...base,
+        status: late ? 'late' : 'present',
+        checkIn,
+        checkOut,
+        workedMinutes: Math.floor((checkOut - checkIn) / 60000),
+      });
+    });
+  }
+  await Attendance.syncIndexes();
+  await Attendance.create(attendanceRows);
+
   /* -------------------------------- report ------------------------------- */
   logger.info('Seed complete.');
   // eslint-disable-next-line no-console
@@ -468,6 +508,7 @@ async function seed() {
   ${await Appointment.countDocuments()} appointments (${upcoming.length} upcoming) · ${await MedicalRecord.countDocuments()} records · ${await Invoice.countDocuments()} invoices
   ${await Medicine.countDocuments()} medicines · ${await Dispense.countDocuments()} dispenses · ${await LabTest.countDocuments()} lab tests · ${await LabOrder.countDocuments()} lab orders
   ${await Notification.countDocuments()} notifications (in-app + email channel)
+  ${await Staff.countDocuments()} staff · ${await Attendance.countDocuments()} attendance records
 
   All times are UTC. Doctor availability is stored as UTC "HH:mm" windows.
 ────────────────────────────────────────────────────────────

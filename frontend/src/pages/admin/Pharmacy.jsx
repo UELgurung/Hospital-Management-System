@@ -120,36 +120,30 @@ export default function Pharmacy() {
   }
 
   const columns = [
-    {
-      key: 'name', header: 'Medicine', render: (m) => (
-        <div>
-          <strong>{m.name}</strong> <span className="muted">{m.strength}</span>
-          {!m.isActive && <span className="badge badge--cancelled">inactive</span>}
-          {m.isLowStock && <span className="badge badge--high">low stock</span>}
-          <div className="muted">{m.genericName} · {m.form}</div>
-        </div>
-      )
-    },
+    { key: 'name', header: 'Medicine', render: (m) => (
+      <div>
+        <strong>{m.name}</strong> <span className="muted">{m.strength}</span>
+        {!m.isActive && <span className="badge badge--cancelled">inactive</span>}
+        {m.isLowStock && <span className="badge badge--high">low stock</span>}
+        <div className="muted">{m.genericName} · {m.form}</div>
+      </div>
+    ) },
     { key: 'category', header: 'Category' },
-    {
-      key: 'stockOnHand', header: 'On hand', render: (m) => (
-        <div>
-          {m.stockOnHand}
-          {m.expiringSoon > 0 && <div className="muted">{m.expiringSoon} expiring in 30 days</div>}
-        </div>
-      )
-    },
+    { key: 'stockOnHand', header: 'On hand', render: (m) => (
+      <div>
+        {m.stockOnHand}
+        {m.expiringSoon > 0 && <div className="muted">{m.expiringSoon} expiring in 30 days</div>}
+      </div>
+    ) },
     { key: 'reorderLevel', header: 'Reorder at' },
     { key: 'unitPrice', header: 'Price', render: (m) => currency(m.unitPrice) },
-    {
-      key: 'actions', header: '', render: (m) => (
-        <div className="row-gap">
-          <button className="btn btn--ghost btn--sm" onClick={() => openStock(m)}>Stock</button>
-          <button className="btn btn--ghost btn--sm" onClick={() => openEdit(m)}>Edit</button>
-          {m.isActive && <button className="btn btn--danger btn--sm" onClick={() => deactivate(m)}>Deactivate</button>}
-        </div>
-      )
-    },
+    { key: 'actions', header: '', render: (m) => (
+      <div className="row-gap">
+        <button className="btn btn--ghost btn--sm" onClick={() => openStock(m)}>Stock</button>
+        <button className="btn btn--ghost btn--sm" onClick={() => openEdit(m)}>Edit</button>
+        {m.isActive && <button className="btn btn--danger btn--sm" onClick={() => deactivate(m)}>Deactivate</button>}
+      </div>
+    ) },
   ];
 
   return (
@@ -244,7 +238,7 @@ export default function Pharmacy() {
             <label className="field"><span>Quantity *</span><input required type="number" min="1" value={stock.quantity} onChange={(e) => setStock({ ...stock, quantity: e.target.value })} /></label>
           </div>
           <div className="grid-2">
-            <label className="field"><span>Expiration *</span><input required type="date" value={stock.expiryDate} onChange={(e) => setStock({ ...stock, expiryDate: e.target.value })} /></label>
+            <label className="field"><span>Expiry *</span><input required type="date" value={stock.expiryDate} onChange={(e) => setStock({ ...stock, expiryDate: e.target.value })} /></label>
             <label className="field"><span>Cost price</span><input type="number" min="0" step="0.01" value={stock.costPrice} onChange={(e) => setStock({ ...stock, costPrice: e.target.value })} /></label>
           </div>
           <label className="field"><span>Supplier</span><input value={stock.supplier} onChange={(e) => setStock({ ...stock, supplier: e.target.value })} /></label>

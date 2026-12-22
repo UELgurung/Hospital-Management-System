@@ -7,6 +7,8 @@ const NAV = {
     { to: '/admin', label: 'Overview', icon: '▤', end: true },
     { to: '/admin/doctors', label: 'Doctors', icon: '🩺' },
     { to: '/admin/departments', label: 'Departments', icon: '🏥' },
+    { to: '/admin/staff', label: 'Staff', icon: '👥' },
+    { to: '/admin/attendance', label: 'Attendance', icon: '✅' },
     { to: '/admin/appointments', label: 'Appointments', icon: '🗓' },
     { to: '/admin/billing', label: 'Billing', icon: '₹' },
     { to: '/admin/pharmacy', label: 'Pharmacy', icon: '💊' },
