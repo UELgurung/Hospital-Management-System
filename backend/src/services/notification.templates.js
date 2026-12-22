@@ -10,6 +10,8 @@ const TYPES = {
   INVOICE_GENERATED: 'INVOICE_GENERATED',
   INVOICE_PAYMENT: 'INVOICE_PAYMENT',
   INVOICE_VOIDED: 'INVOICE_VOIDED',
+  QUEUE_TOKEN_ISSUED: 'QUEUE_TOKEN_ISSUED',
+  QUEUE_TOKEN_CALLED: 'QUEUE_TOKEN_CALLED',
 };
 
 function when(dateTime) {
@@ -141,12 +143,31 @@ function buildAudienceMessages(type, ctx = {}) {
         body: `Invoice ${invoice} for ${patient} was voided.${reason}`,
       },
     ],
+    [TYPES.QUEUE_TOKEN_ISSUED]: [
+      {
+        role: 'patient',
+        title: `Token ${ctx.tokenLabel || ''} issued`,
+        body: `Hi ${patient}, your token for Dr. ${doctor} is ${ctx.tokenLabel || ''}. ${ctx.ahead ?? 0} patient(s) ahead of you.`,
+      },
+    ],
+    [TYPES.QUEUE_TOKEN_CALLED]: [
+      {
+        role: 'patient',
+        title: `Token ${ctx.tokenLabel || ''} - it's your turn`,
+        body: `Hi ${patient}, please proceed to ${ctx.room || `Dr. ${doctor}'s room`}. Your token ${ctx.tokenLabel || ''} has been called.`,
+      },
+    ],
   };
 
   return catalog[type] || [];
 }
 
 function inboxLink(role, sourceKind) {
+  if (sourceKind === 'queue') {
+    if (role === 'patient') return '/patient/queue';
+    if (role === 'doctor') return '/doctor/queue';
+    return '/admin/queue';
+  }
   if (sourceKind === 'invoice') {
     if (role === 'patient') return '/patient/invoices';
     if (role === 'admin') return '/admin/billing';
@@ -163,6 +184,7 @@ function eventKey(type, sourceId, recipientUserId) {
 
 function priorityFor(type) {
   if (type === TYPES.APPOINTMENT_CANCELLED || type === TYPES.INVOICE_VOIDED) return 'high';
+  if (type === TYPES.QUEUE_TOKEN_CALLED) return 'high';
   if (type === TYPES.APPOINTMENT_REMINDER) return 'low';
   return 'normal';
 }

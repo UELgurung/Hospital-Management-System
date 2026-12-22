@@ -11,11 +11,14 @@ const NAV = {
     { to: '/admin/billing', label: 'Billing', icon: '₹' },
     { to: '/admin/pharmacy', label: 'Pharmacy', icon: '💊' },
     { to: '/admin/dispensing', label: 'Dispensing', icon: '🧾' },
-    { to: '/admin/laboratory', label: 'Laboratory', icon: '🧪' }, { to: '/admin/beds-wards', label: 'Beds & Wards', icon: '🛏️' },
+    { to: '/admin/laboratory', label: 'Laboratory', icon: '🧪' },
+    { to: '/admin/beds-wards', label: 'Beds & Wards', icon: '🛏️' },
+    { to: '/admin/queue', label: 'Queue & tokens', icon: '🎫' },
     { to: '/admin/notifications', label: 'Notifications', icon: '🔔' },
   ],
   doctor: [
     { to: '/doctor', label: 'My appointments', icon: '🗓', end: true },
+    { to: '/doctor/queue', label: 'My queue', icon: '🎫' },
     { to: '/doctor/availability', label: 'My availability', icon: '⏱' },
     { to: '/doctor/pharmacy', label: 'Pharmacy', icon: '💊' },
     { to: '/doctor/laboratory', label: 'Laboratory', icon: '🧪' },
@@ -24,6 +27,7 @@ const NAV = {
   patient: [
     { to: '/patient', label: 'My appointments', icon: '🗓', end: true },
     { to: '/patient/book', label: 'Book appointment', icon: '＋' },
+    { to: '/patient/queue', label: 'Queue & token', icon: '🎫' },
     { to: '/patient/records', label: 'My records', icon: '📋' },
     { to: '/patient/invoices', label: 'My invoices', icon: '₹' },
     { to: '/patient/pharmacy', label: 'My medicines', icon: '💊' },

@@ -28,6 +28,7 @@ const RESOURCES = {
   LAB_TEST: 'labTest',
   LAB_ORDER: 'labOrder',
   NOTIFICATION: 'notification',
+  QUEUE_TOKEN: 'queueToken',
 };
 
 const ACTIONS = {
@@ -61,6 +62,7 @@ const PERMISSIONS = {
     [RESOURCES.LAB_TEST]: { actions: ['create', 'read', 'update', 'delete'], scope: 'all' },
     [RESOURCES.LAB_ORDER]: { actions: ['create', 'read', 'update', 'cancel'], scope: 'all' },
     [RESOURCES.NOTIFICATION]: { actions: ['read', 'update'], scope: 'own' },
+    [RESOURCES.QUEUE_TOKEN]: { actions: ['create', 'read', 'update', 'cancel'], scope: 'all' },
   },
   doctor: {
     [RESOURCES.DEPARTMENT]: { actions: ['read'], scope: 'all' },
@@ -77,6 +79,7 @@ const PERMISSIONS = {
     [RESOURCES.LAB_TEST]: { actions: ['read'], scope: 'all' },
     [RESOURCES.LAB_ORDER]: { actions: ['create', 'read'], scope: 'own' },
     [RESOURCES.NOTIFICATION]: { actions: ['read', 'update'], scope: 'own' },
+    [RESOURCES.QUEUE_TOKEN]: { actions: ['read', 'update', 'cancel'], scope: 'own' },
   },
   patient: {
     [RESOURCES.DEPARTMENT]: { actions: ['read'], scope: 'all' },
@@ -90,6 +93,7 @@ const PERMISSIONS = {
     [RESOURCES.DISPENSE]: { actions: ['read'], scope: 'own' },
     [RESOURCES.LAB_ORDER]: { actions: ['read'], scope: 'own' },
     [RESOURCES.NOTIFICATION]: { actions: ['read', 'update'], scope: 'own' },
+    [RESOURCES.QUEUE_TOKEN]: { actions: ['create', 'read', 'cancel'], scope: 'own' },
   },
 };
 
@@ -168,6 +172,11 @@ function ownsResource(user, resource, doc) {
       if (user.role === 'doctor') return sameId(doc.doctorId, user.doctorId);
       return false;
 
+    case RESOURCES.QUEUE_TOKEN:
+      if (user.role === 'patient') return sameId(doc.patientId, user.patientId);
+      if (user.role === 'doctor') return sameId(doc.doctorId, user.doctorId);
+      return false;
+
     case RESOURCES.NOTIFICATION:
       return sameId(doc.recipientUserId, user.id);
 
@@ -211,6 +220,7 @@ function ownershipFilter(user, resource) {
       break;
     case RESOURCES.DISPENSE:
     case RESOURCES.LAB_ORDER:
+    case RESOURCES.QUEUE_TOKEN:
       if (user.role === 'patient') return { patientId: user.patientId };
       if (user.role === 'doctor') return { doctorId: user.doctorId };
       break;
