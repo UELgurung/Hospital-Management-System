@@ -29,6 +29,8 @@ const RESOURCES = {
   LAB_ORDER: 'labOrder',
   NOTIFICATION: 'notification',
   QUEUE_TOKEN: 'queueToken',
+  STAFF: 'staff',
+  ATTENDANCE: 'attendance',
 };
 
 const ACTIONS = {
@@ -63,6 +65,9 @@ const PERMISSIONS = {
     [RESOURCES.LAB_ORDER]: { actions: ['create', 'read', 'update', 'cancel'], scope: 'all' },
     [RESOURCES.NOTIFICATION]: { actions: ['read', 'update'], scope: 'own' },
     [RESOURCES.QUEUE_TOKEN]: { actions: ['create', 'read', 'update', 'cancel'], scope: 'all' },
+    // HR data is admin-only; doctors/patients have no entry, so access is denied by default.
+    [RESOURCES.STAFF]: { actions: ['create', 'read', 'update', 'delete'], scope: 'all' },
+    [RESOURCES.ATTENDANCE]: { actions: ['create', 'read', 'update', 'delete'], scope: 'all' },
   },
   doctor: {
     [RESOURCES.DEPARTMENT]: { actions: ['read'], scope: 'all' },

@@ -25,6 +25,8 @@ const wardRoutes = require('./routes/ward.routes');
 const bedRoutes = require('./routes/bed.routes');
 const admissionRoutes = require('./routes/admission.routes');
 const queueRoutes = require('./routes/queue.routes');
+const staffRoutes = require('./routes/staff.routes');
+const attendanceRoutes = require('./routes/attendance.routes');
 
 
 const app = express();
@@ -69,6 +71,8 @@ app.use('/api/wards', wardRoutes);
 app.use('/api/beds', bedRoutes);
 app.use('/api/admissions', admissionRoutes);
 app.use('/api/queue', queueRoutes);
+app.use('/api/staff', staffRoutes);
+app.use('/api/attendance', attendanceRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

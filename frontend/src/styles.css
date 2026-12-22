@@ -974,6 +974,7 @@ select {
 
 /* success — done / settled / active */
 .badge--completed,
+.badge--present,
 .badge--paid,
 .badge--dispensed,
 .badge--sent,
@@ -983,6 +984,9 @@ select {
 
 /* warning — upcoming / awaiting money */
 .badge--booked,
+.badge--late,
+.badge--half_day,
+.badge--on_leave,
 .badge--pending,
 .badge--partially_paid,
 .badge--logged,
@@ -1004,6 +1008,7 @@ select {
 
 /* danger — cancelled / void / missed. Muted label: these are closed states. */
 .badge--cancelled,
+.badge--absent,
 .badge--void,
 .badge--no_show,
 .badge--failed,
