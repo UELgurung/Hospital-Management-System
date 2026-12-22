@@ -10,11 +10,13 @@ const NOTIFICATION_TYPES = [
   'INVOICE_GENERATED',
   'INVOICE_PAYMENT',
   'INVOICE_VOIDED',
+  'QUEUE_TOKEN_ISSUED',
+  'QUEUE_TOKEN_CALLED',
 ];
 
 const CHANNELS = ['in_app', 'email'];
 const EMAIL_STATUS = ['pending', 'sent', 'logged', 'skipped', 'failed'];
-const SOURCE_KINDS = ['appointment', 'invoice'];
+const SOURCE_KINDS = ['appointment', 'invoice', 'queue'];
 const PRIORITIES = ['low', 'normal', 'high'];
 
 const notificationSchema = new mongoose.Schema(

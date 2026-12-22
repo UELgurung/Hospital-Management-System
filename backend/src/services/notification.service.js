@@ -59,7 +59,7 @@ async function persistAndDeliver({ type, sourceKind, sourceId, context, message,
   });
   if (!delivery.persist) return null;
 
-  const key = eventKey(type, sourceId, recipient.userId);
+  const key = eventKey(type, context.eventSuffix != null ? `${sourceId}:${context.eventSuffix}` : sourceId, recipient.userId);
   const payload = {
     recipientUserId: recipient.userId,
     recipientRole: recipient.role,
@@ -254,6 +254,36 @@ async function emitAppointment(event, appointment, extra = {}) {
   }
 }
 
+/** Queue events only notify the patient, so the appointment people loader is reused. */
+async function emitQueue(event, token, extra = {}) {
+  try {
+    const type = {
+      issued: TYPES.QUEUE_TOKEN_ISSUED,
+      called: TYPES.QUEUE_TOKEN_CALLED,
+    }[event];
+    if (!type) return [];
+
+    const people = await loadAppointmentPeople({ patientId: token.patientId, doctorId: token.doctorId });
+    return emit({
+      type,
+      sourceKind: 'queue',
+      sourceId: token._id,
+      context: {
+        ...people,
+        tokenLabel: token.tokenLabel,
+        room: token.room || extra.room,
+        ahead: extra.ahead,
+        // A recalled token must notify again, so the dedupe key includes the call count.
+        eventSuffix: event === 'called' ? token.callCount : undefined,
+      },
+      audiences: ['patient'],
+    });
+  } catch (err) {
+    logger.warn(`Queue ${event} notification failed: ${err.message}`);
+    return [];
+  }
+}
+
 async function emitInvoice(event, invoice, extra = {}) {
   try {
     const type = {
@@ -394,6 +424,7 @@ module.exports = {
   emit,
   emitAppointment,
   emitInvoice,
+  emitQueue,
   appointmentBooked,
   appointmentCancelled,
   appointmentCompleted,

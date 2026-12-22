@@ -16,6 +16,8 @@ const TYPE_FILTERS = [
   'INVOICE_GENERATED',
   'INVOICE_PAYMENT',
   'INVOICE_VOIDED',
+  'QUEUE_TOKEN_ISSUED',
+  'QUEUE_TOKEN_CALLED',
 ];
 
 function typeLabel(type) {

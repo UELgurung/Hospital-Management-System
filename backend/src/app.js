@@ -24,6 +24,7 @@ const notificationRoutes = require('./routes/notification.routes');
 const wardRoutes = require('./routes/ward.routes');
 const bedRoutes = require('./routes/bed.routes');
 const admissionRoutes = require('./routes/admission.routes');
+const queueRoutes = require('./routes/queue.routes');
 
 
 const app = express();
@@ -67,6 +68,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/wards', wardRoutes);
 app.use('/api/beds', bedRoutes);
 app.use('/api/admissions', admissionRoutes);
+app.use('/api/queue', queueRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -13,6 +13,8 @@ const listQuery = paginationQuery.extend({
     'INVOICE_GENERATED',
     'INVOICE_PAYMENT',
     'INVOICE_VOIDED',
+    'QUEUE_TOKEN_ISSUED',
+    'QUEUE_TOKEN_CALLED',
   ]).optional(),
   priority: z.enum(['low', 'normal', 'high']).optional(),
   role: z.enum(['admin', 'doctor', 'patient']).optional(),
